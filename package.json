@@ -1,0 +1,103 @@
+{
+  "name": "command-bridge",
+  "displayName": "Command Bridge",
+  "description": "Bridge terminal commands from VS Code (web & desktop) to a remote executor via GitHub Actions, with output returned to Copilot and the editor.",
+  "version": "0.1.0",
+  "publisher": "antigravity",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/antigravity/command-bridge"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "terminal",
+    "remote",
+    "github-actions",
+    "web",
+    "copilot",
+    "command-runner"
+  ],
+  "activationEvents": [
+    "onCommand:commandBridge.open",
+    "onCommand:commandBridge.run",
+    "onCommand:commandBridge.configure",
+    "onWebviewPanel:commandBridge"
+  ],
+  "browser": "./dist/web/extension.js",
+  "main": "./dist/web/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "commandBridge.open",
+        "title": "Command Bridge: Open Terminal"
+      },
+      {
+        "command": "commandBridge.run",
+        "title": "Command Bridge: Run Command"
+      },
+      {
+        "command": "commandBridge.configure",
+        "title": "Command Bridge: Configure Connection"
+      }
+    ],
+    "configuration": {
+      "title": "Command Bridge",
+      "properties": {
+        "commandBridge.executor": {
+          "type": "string",
+          "default": "github",
+          "enum": [
+            "github",
+            "local"
+          ],
+          "description": "Which executor backend to use."
+        },
+        "commandBridge.github.owner": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub repo owner (org or user)."
+        },
+        "commandBridge.github.repo": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub repo name that has the command-runner workflow."
+        },
+        "commandBridge.github.token": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub Personal Access Token (classic, with repo & actions scope). Stored in settings — use secrets store for production."
+        },
+        "commandBridge.github.workflowFile": {
+          "type": "string",
+          "default": "command-runner.yml",
+          "description": "Filename of the GitHub Actions workflow to dispatch."
+        },
+        "commandBridge.local.url": {
+          "type": "string",
+          "default": "http://localhost:7890",
+          "description": "URL of the local mock execution server."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0"
+  }
+}

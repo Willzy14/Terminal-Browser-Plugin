@@ -1,0 +1,14 @@
+{
+  "name": "command-bridge-mock-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local mock server for Command Bridge extension testing",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "cors": "^2.8.5"
+  }
+}

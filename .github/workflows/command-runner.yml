@@ -1,0 +1,60 @@
+# Command Runner — triggered by Command Bridge extension via workflow_dispatch
+# Place this file in YOUR repo at: .github/workflows/command-runner.yml
+
+name: Command Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'Shell command to execute'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  run-command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (optional, for repo-context commands)
+        uses: actions/checkout@v4
+
+      - name: Execute command
+        id: exec
+        run: |
+          set +e
+          OUTPUT=$(bash -c "${{ github.event.inputs.command }}" 2>&1)
+          EXIT_CODE=$?
+          set -e
+
+          # Write JSON output file
+          echo "{}" | jq \
+            --arg stdout "$OUTPUT" \
+            --arg stderr "" \
+            --argjson exitCode "$EXIT_CODE" \
+            '{stdout: $stdout, stderr: $stderr, exitCode: $exitCode}' \
+            > output.json
+
+          echo "exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload output artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: command-output
+          path: output.json
+          retention-days: 1
+
+      - name: Report status
+        if: always()
+        run: |
+          CODE="${{ steps.exec.outputs.exit_code }}"
+          if [ "$CODE" = "0" ]; then
+            echo "✅ Command succeeded"
+          else
+            echo "❌ Command failed with exit code $CODE"
+            exit "$CODE"
+          fi
